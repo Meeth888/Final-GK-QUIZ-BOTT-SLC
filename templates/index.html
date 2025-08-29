@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GK Quiz Bot</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8, #c1d0e8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #4a90e2;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .button-grid {
+            display: grid;
+            gap: 15px;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            margin-top: 20px;
+        }
+
+        .topic-button, .quiz-button {
+            padding: 15px 25px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            text-decoration: none;
+            display: block;
+            text-align: center;
+        }
+
+        .topic-button:hover, .quiz-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .topic-button.science { background-color: #5cb85c; }
+        .topic-button.history { background-color: #f0ad4e; }
+        .topic-button.sports { background-color: #5bc0de; }
+        .quiz-button { background-color: #4a90e2; }
+        .quiz-button:disabled {
+            background-color: #a0c3e7;
+            cursor: not-allowed;
+        }
+
+        .quiz-form {
+            text-align: left;
+        }
+
+        .quiz-item {
+            background-color: #f7f9fc;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .option-label {
+            display: block;
+            background-color: #eef2f7;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: background-color 0.2s;
+            cursor: pointer;
+        }
+
+        .option-label:hover {
+            background-color: #dbe4ef;
+        }
+
+        input[type="radio"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    {% if topic and questions %}
+        <!-- This section is displayed when a topic has been selected -->
+        <h1>{{ topic }} Quiz</h1>
+        <p>Answer all the questions below to test your knowledge!</p>
+        
+        <form action="{{ url_for('submit_quiz') }}" method="post" class="quiz-form">
+            <!-- Hidden input to pass the topic back to the server -->
+            <input type="hidden" name="topic" value="{{ topic }}">
+            
+            {% for i in range(questions|length) %}
+                <div class="quiz-item">
+                    <p class="question-text">{{ questions[i].question }}</p>
+                    {% for option in questions[i].options %}
+                        <label class="option-label">
+                            <input type="radio" name="question_{{ i }}" value="{{ option }}" required>
+                            {{ option }}
+                        </label>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+            
+            <button type="submit" class="quiz-button">Submit Answers</button>
+        </form>
+
+    {% else %}
+        <!-- This is the default welcome page with topic selection -->
+        <h1>Welcome to the GK Quiz Bot!</h1>
+        <p>Choose a topic to start your quiz:</p>
+        
+        <form action="/" method="post" class="button-grid">
+            <button type="submit" name="topic" value="Science" class="topic-button science">Science 🧪</button>
+            <button type="submit" name="topic" value="History" class="topic-button history">History 📜</button>
+            <button type="submit" name="topic" value="Sports" class="topic-button sports">Sports 🏀</button>
+        </form>
+    {% endif %}
+</div>
+
+</body>
+</html>
